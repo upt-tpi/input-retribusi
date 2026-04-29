@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a3a6b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Sistem Retribusi TPI</title>
+<style>
+  /* ── Reset & Base ─────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy:     #1a3a6b;
+    --navy2:    #12296e;
+    --navy-lt:  #2b5198;
+    --gold:     #c8a84b;
+    --gold-lt:  #e8c96a;
+    --red:      #b71c1c;
+    --red-lt:   #ef5350;
+    --green:    #1b5e20;
+    --green-lt: #43a047;
+    --gray0:    #f4f5f7;
+    --gray1:    #e8eaed;
+    --gray2:    #c4c7cc;
+    --gray3:    #9aa0a6;
+    --gray4:    #5f6368;
+    --gray5:    #3c4043;
+    --white:    #ffffff;
+    --text:     #202124;
+    --radius:   10px;
+    --shadow:   0 2px 8px rgba(0,0,0,.12);
+    --shadow-lg:0 4px 20px rgba(0,0,0,.18);
+    --font:     'Segoe UI', system-ui, sans-serif;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+  html, body {
+    height: 100%;
+    font-family: var(--font);
+    background: var(--gray0);
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  /* ── App Shell ────────────────────────────────────── */
+  #app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 480px;
+    margin: 0 auto;
+    background: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── Header ───────────────────────────────────────── */
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+    padding: calc(var(--safe-top) + 14px) 16px 14px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.04);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: 50%;
+    width: 200px; height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.03);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .header-logo {
+    width: 40px; height: 40px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  }
+  .header-title { color: var(--white); }
+  .header-title h1 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    line-height: 1.2;
+  }
+  .header-title p {
+    font-size: 11px;
+    opacity: .7;
+    margin-top: 2px;
+  }
+  .header-date {
+    margin-left: auto;
+    text-align: right;
+    color: rgba(255,255,255,.8);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .header-date strong { font-size: 13px; color: var(--gold-lt); display: block; }
+
+  /* ── Navigation Tab ──────────────────────────────── */
+  .nav-tabs {
+    display: flex;
+    background: var(--navy);
+    padding: 0 4px 8px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .nav-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 4px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,.5);
+    font-size: 10px;
+    font-family: var(--font);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-tab .icon { font-size: 18px; line-height: 1; }
+  .nav-tab.active {
+    background: rgba(255,255,255,.12);
+    color: var(--gold-lt);
+  }
+  .nav-tab:active { transform: scale(.95); }
+
+  /* ── Screen ───────────────────────────────────────── */
+  .screens { flex: 1; overflow: hidden; position: relative; }
+  .screen {
+    position: absolute; inset: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: none;
+    padding: 16px 16px calc(16px + var(--safe-bot));
+  }
+  .screen.active { display: block; }
+
+  /* ── Card ─────────────────────────────────────────── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--gray1);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .card-header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-header .icon { font-size: 15px; opacity: .85; }
+  .card-body { padding: 14px; }
+
+  /* ── Form ─────────────────────────────────────────── */
+  .form-group { margin-bottom: 14px; }
+  .form-group:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray4);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  label .req { color: var(--red-lt); margin-left: 2px; }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid var(--gray1);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--white);
+    transition: border-color .2s, box-shadow .2s;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--navy-lt);
+    box-shadow: 0 0 0 3px rgba(43,81,152,.12);
+  }
+  input[readonly] {
+    background: var(--gray0);
+    color: var(--gray4);
+    border-color: var(--gray1);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235f6368' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+    padding-right: 36px;
+  }
+
+  /* NPWRD row */
+  .npwrd-row { display: flex; gap: 8px; }
+  .npwrd-row input { flex: 1; }
+  .btn-cari {
+    padding: 0 14px;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s;
+    flex-shrink: 0;
+  }
+  .btn-cari:active { background: var(--navy-lt); }
+
+  /* Nama preview box */
+  .nama-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 13px;
+    background: var(--gray0);
+    border: 1.5px solid var(--gray1);
+    border-radius: 8px;
+    min-height: 44px;
+  }
+  .nama-preview .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .nama-preview .info { flex: 1; overflow: hidden; }
+  .nama-preview .info strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nama-preview .info small {
+    font-size: 11px;
+    color: var(--gray3);
+  }
+  .nama-preview.empty .info strong { color: var(--gray3); font-weight: 400; }
+  .nama-preview.not-found { border-color: var(--red-lt); background: #fff5f5; }
+  .nama-preview.not-found .info strong { color: var(--red); }
+  .nama-preview.found { border-color: var(--green-lt); background: #f1f8f1; }
+  .nama-preview.found .avatar { background: var(--green-lt); }
+
+  /* Submit button */
+  .btn-submit {
+    width: 100%;
+    padding: 14px;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius);
+    font-size: 16px;
+    font-weight: 700;
+    font-family: var(--font);
+    letter-spacing: .3px;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 3px 10px rgba(26,58,107,.35);
+    margin-top: 4px;
+  }
+  .btn-submit:active { transform: scale(.98); background: var(--navy-lt); }
+  .btn-submit:disabled {
+    background: var(--gray2);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .btn-submit .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: none;
+  }
+  .btn-submit.loading .spinner { display: block; }
+  .btn-submit.loading .btn-text { display: none; }
+
+  /* ── Toast ───────────────────────────────────────── */
+  #toast {
+    position: fixed;
+    bottom: calc(70px + var(--safe-bot));
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--gray5);
+    color: var(--white);
+    padding: 11px 20px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transition: all .3s;
+    z-index: 999;
+    pointer-events: none;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.success { background: var(--green); }
+  #toast.error   { background: var(--red); }
+
+  /* ── Loading overlay ─────────────────────────────── */
+  .loading-overlay {
+    position: absolute; inset: 0;
+    background: rgba(255,255,255,.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    z-index: 50;
+  }
+  .loading-overlay .spin {
+    width: 36px; height: 36px;
+    border: 3px solid var(--gray1);
+    border-top-color: var(--navy);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  .loading-overlay p { font-size: 13px; color: var(--gray4); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Stat cards (Ringkasan) ──────────────────────── */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--gray1);
+    border-radius: var(--radius);
+    padding: 14px 12px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-card .stat-icon { font-size: 22px; margin-bottom: 4px; }
+  .stat-card .stat-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.1;
+    word-break: break-all;
+  }
+  .stat-card .stat-val.rupiah { font-size: 14px; }
+  .stat-card .stat-lbl {
+    font-size: 10px;
+    color: var(--gray3);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin-top: 3px;
+  }
+
+  /* Progress bar (per TPI / per Jenis) */
+  .bar-list { display: flex; flex-direction: column; gap: 10px; }
+  .bar-item {}
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+  .bar-label span:first-child { font-weight: 600; color: var(--text); }
+  .bar-label span:last-child  { color: var(--gray4); font-size: 11px; }
+  .bar-track {
+    height: 7px;
+    background: var(--gray1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--navy-lt), var(--navy));
+    transition: width .6s ease;
+  }
+
+  /* ── Riwayat ─────────────────────────────────────── */
+  .riwayat-item {
+    background: var(--white);
+    border: 1px solid var(--gray1);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    box-shadow: var(--shadow);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .riwayat-badge {
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-align: center;
+    line-height: 1.4;
+    flex-shrink: 0;
+    min-width: 56px;
+  }
+  .riwayat-info { flex: 1; overflow: hidden; }
+  .riwayat-nama {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .riwayat-sub {
+    font-size: 11px;
+    color: var(--gray3);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .riwayat-nilai {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--green);
+    white-space: nowrap;
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  /* ── Cari NPWRD ──────────────────────────────────── */
+  .cari-result {
+    background: var(--white);
+    border: 1px solid var(--gray1);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-top: 12px;
+  }
+  .cari-result-header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .cari-kv { display: flex; border-bottom: 1px solid var(--gray0); }
+  .cari-kv:last-child { border-bottom: none; }
+  .cari-k {
+    width: 100px;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: var(--gray4);
+    background: var(--gray0);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+  .cari-v {
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    word-break: break-word;
+  }
+  .btn-gunakan {
+    width: 100%;
+    padding: 12px;
+    background: var(--green);
+    color: var(--white);
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: background .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-gunakan:active { background: var(--green-lt); }
+
+  /* ── Empty state ─────────────────────────────────── */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--gray3);
+  }
+  .empty .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: .5; }
+  .empty p { font-size: 13px; line-height: 1.6; }
+
+  /* ── Section label ───────────────────────────────── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: var(--gray3);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--gray1);
+  }
+
+  /* ── Konfirmasi modal ────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-sheet {
+    background: var(--white);
+    border-radius: 18px 18px 0 0;
+    width: 100%;
+    max-width: 480px;
+    padding: 20px 20px calc(20px + var(--safe-bot));
+    transform: translateY(100%);
+    transition: transform .3s cubic-bezier(.4,0,.2,1);
+  }
+  .modal-overlay.open .modal-sheet { transform: translateY(0); }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--gray2);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .modal-sub { font-size: 13px; color: var(--gray4); margin-bottom: 16px; }
+  .modal-data { background: var(--gray0); border-radius: 8px; padding: 12px; margin-bottom: 16px; }
+  .modal-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; }
+  .modal-row span:first-child { color: var(--gray4); }
+  .modal-row span:last-child  { font-weight: 600; color: var(--text); max-width: 60%; text-align: right; }
+  .modal-row.total span:last-child { color: var(--green); font-size: 15px; }
+  .modal-actions { display: flex; gap: 10px; }
+  .btn-batal {
+    flex: 1; padding: 13px;
+    border: 1.5px solid var(--gray2);
+    background: var(--white);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    color: var(--gray4);
+  }
+  .btn-konfirmasi {
+    flex: 2; padding: 13px;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-konfirmasi:active { background: var(--navy-lt); }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--gray1); margin: 12px 0; }
+
+  /* Input number rupiah */
+  .rupiah-wrap { position: relative; }
+  .rupiah-wrap::before {
+    content: 'Rp';
+    position: absolute;
+    left: 13px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy-lt);
+    pointer-events: none;
+  }
+  .rupiah-wrap input { padding-left: 38px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-logo">🏛️</div>
+      <div class="header-title">
+        <h1>Sistem Retribusi TPI</h1>
+        <p>Kab. Rembang — Input Harian</p>
+      </div>
+      <div class="header-date">
+        <strong id="hdr-jam">--:--</strong>
+        <span id="hdr-tgl">--</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goTab('form')" id="tab-form">
+      <span class="icon">📝</span>Input
+    </button>
+    <button class="nav-tab" onclick="goTab('cari')" id="tab-cari">
+      <span class="icon">🔍</span>Cari
+    </button>
+    <button class="nav-tab" onclick="goTab('riwayat')" id="tab-riwayat">
+      <span class="icon">📋</span>Riwayat
+    </button>
+    <button class="nav-tab" onclick="goTab('ringkasan')" id="tab-ringkasan">
+      <span class="icon">📊</span>Ringkasan
+    </button>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screens">
+
+    <!-- ── SCREEN: FORM INPUT ──────────────────────── -->
+    <div class="screen active" id="screen-form">
+      <div class="card">
+        <div class="card-header"><span class="icon">🪪</span>Data Wajib Retribusi</div>
+        <div class="card-body">
+
+          <div class="form-group">
+            <label>No NPWRD <span class="req">*</span></label>
+            <div class="npwrd-row">
+              <input type="text" id="inp-npwrd" placeholder="Contoh: 001"
+                     inputmode="text" autocomplete="off"
+                     oninput="onNpwrdChange()" onkeydown="if(event.key==='Enter'){cariNpwrdForm()}">
+              <button class="btn-cari" onclick="cariNpwrdForm()">Cari</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Nama Wajib Retribusi</label>
+            <div class="nama-preview empty" id="nama-preview">
+              <div class="avatar" id="nama-avatar">—</div>
+              <div class="info">
+                <strong id="nama-val">Belum dicari</strong>
+                <small id="nama-ket"></small>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Tanggal <span class="req">*</span></label>
+            <input type="date" id="inp-tanggal">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">📦</span>Detail Retribusi</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>TPI <span class="req">*</span></label>
+            <select id="inp-tpi">
+              <option value="">— Pilih TPI —</option>
+              <option>TPI Juwana</option>
+              <option>TPI Bajomulyo</option>
+              <option>TPI Pecangaan</option>
+              <option>TPI Karangmangu</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Jenis Retribusi <span class="req">*</span></label>
+            <select id="inp-jenis">
+              <option value="">— Pilih Jenis —</option>
+              <option>Retribusi Pelelangan</option>
+              <option>Retribusi Labuh</option>
+              <option>Retribusi Tambat</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Nilai Retribusi <span class="req">*</span></label>
+            <div class="rupiah-wrap">
+              <input type="number" id="inp-nilai" placeholder="0"
+                     inputmode="numeric" min="0" step="1000">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-submit" id="btn-submit" onclick="showKonfirmasi()">
+        <div class="spinner"></div>
+        <span class="btn-text">💾 Simpan Data</span>
+      </button>
+    </div><!-- /screen-form -->
+
+    <!-- ── SCREEN: CARI NPWRD ──────────────────────── -->
+    <div class="screen" id="screen-cari">
+      <div class="card">
+        <div class="card-header"><span class="icon">🔍</span>Cari Data NPWRD</div>
+        <div class="card-body">
+          <div class="form-group" style="margin-bottom:0">
+            <label>No NPWRD</label>
+            <div class="npwrd-row">
+              <input type="text" id="cari-inp" placeholder="Masukkan No NPWRD..."
+                     autocomplete="off" inputmode="text"
+                     onkeydown="if(event.key==='Enter'){doCarNPWRD()}">
+              <button class="btn-cari" onclick="doCarNPWRD()">Cari</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cari-result-wrap" style="display:none">
+        <div class="cari-result" id="cari-result"></div>
+        <button class="btn-gunakan" id="btn-gunakan" onclick="gunakanNPWRD()" style="margin-top:8px; border-radius:var(--radius)">
+          ✅ Gunakan untuk Input
+        </button>
+      </div>
+
+      <div id="cari-empty" class="empty" style="display:none">
+        <div class="empty-icon">❌</div>
+        <p id="cari-empty-msg">NPWRD tidak ditemukan di database.</p>
+      </div>
+    </div><!-- /screen-cari -->
+
+    <!-- ── SCREEN: RIWAYAT ─────────────────────────── -->
+    <div class="screen" id="screen-riwayat">
+      <div id="riwayat-loading" class="loading-overlay" style="display:none">
+        <div class="spin"></div><p>Memuat riwayat...</p>
+      </div>
+      <div id="riwayat-list"></div>
+    </div><!-- /screen-riwayat -->
+
+    <!-- ── SCREEN: RINGKASAN ───────────────────────── -->
+    <div class="screen" id="screen-ringkasan">
+      <div id="ringkasan-loading" class="loading-overlay" style="display:none">
+        <div class="spin"></div><p>Memuat ringkasan...</p>
+      </div>
+      <div id="ringkasan-content"></div>
+    </div><!-- /screen-ringkasan -->
+
+  </div><!-- /screens -->
+
+</div><!-- /app -->
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MODAL KONFIRMASI -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Konfirmasi Data</div>
+    <div class="modal-sub">Pastikan data sudah benar sebelum disimpan.</div>
+    <div class="modal-data" id="modal-data"></div>
+    <div class="modal-actions">
+      <button class="btn-batal" onclick="hideModal()">Batal</button>
+      <button class="btn-konfirmasi" onclick="doSimpan()">
+        <span>💾</span> Simpan Sekarang
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// KONFIGURASI — ganti dengan URL Web App Anda
+// ============================================================
+const API_URL = 'https://script.google.com/macros/s/AKfycbxghen0VxMNqrs980mh-hsDnwpYJFVRshnfvZGyedLtFU2IlBB7AbKJa8YYsFwxQAKC/exec';
+//  ↑ Contoh: 'https://script.google.com/macros/s/AKfyc.../exec'
+
+// ── State ────────────────────────────────────────────────────
+let state = {
+  npwrdFound : false,
+  npwrd      : '',
+  nama       : '',
+  keterangan : '',
+  cariData   : null,
+};
+
+// ── Inisialisasi ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Set tanggal hari ini
+  const today = new Date();
+  document.getElementById('inp-tanggal').value = today.toISOString().slice(0,10);
+
+  // Cek apakah URL sudah diganti
+  if (API_URL === 'GANTI_DENGAN_URL_WEB_APP_ANDA') {
+    showToast('⚠️ URL API belum dikonfigurasi!', 'error', 4000);
+  }
+});
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('hdr-jam').textContent =
+    now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+  document.getElementById('hdr-tgl').textContent =
+    now.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+// ── Tab Navigation ────────────────────────────────────────────
+function goTab(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+
+  if (name === 'riwayat')   loadRiwayat();
+  if (name === 'ringkasan') loadRingkasan();
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type = '', dur = 2800) {
+  const t = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  toastTimer = setTimeout(() => t.className = '', dur);
+}
+
+// ── API Fetch helper ──────────────────────────────────────────
+async function apiFetch(params) {
+  const url = new URL(API_URL);
+  Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
+  const res = await fetch(url.toString());
+  return res.json();
+}
+async function apiPost(body) {
+  const res = await fetch(API_URL, {
+    method : 'POST',
+    body   : JSON.stringify(body),
+  });
+  return res.json();
+}
+
+// ============================================================
+// SCREEN: FORM INPUT
+// ============================================================
+
+function onNpwrdChange() {
+  // Reset nama saat NPWRD berubah
+  state.npwrdFound = false;
+  state.nama = '';
+  state.keterangan = '';
+  setNamaPreview('empty', '—', 'Belum dicari', '');
+}
+
+async function cariNpwrdForm() {
+  const npwrd = document.getElementById('inp-npwrd').value.trim();
+  if (!npwrd) { showToast('Masukkan No NPWRD terlebih dahulu', 'error'); return; }
+
+  setNamaPreview('empty', '⌛', 'Mencari...', '');
+
+  try {
+    const res = await apiFetch({ action: 'cariNPWRD', npwrd });
+    if (res.ok) {
+      const { nama, keterangan } = res.data;
+      state.npwrdFound = true;
+      state.npwrd      = npwrd;
+      state.nama       = nama;
+      state.keterangan = keterangan;
+      const inisial = nama.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+      setNamaPreview('found', inisial, nama, keterangan || 'Wajib Retribusi');
+      showToast('✅ NPWRD ditemukan', 'success');
+    } else {
+      state.npwrdFound = false;
+      setNamaPreview('not-found', '✕', 'Tidak ditemukan', 'NPWRD belum terdaftar di database');
+      showToast('NPWRD tidak ditemukan', 'error');
+    }
+  } catch(err) {
+    setNamaPreview('not-found', '!', 'Gagal terhubung', 'Periksa koneksi internet');
+    showToast('Gagal terhubung ke server', 'error');
+  }
+}
+
+function setNamaPreview(status, avatar, nama, ket) {
+  const el = document.getElementById('nama-preview');
+  el.className = 'nama-preview ' + status;
+  document.getElementById('nama-avatar').textContent = avatar;
+  document.getElementById('nama-val').textContent    = nama;
+  document.getElementById('nama-ket').textContent    = ket;
+}
+
+function showKonfirmasi() {
+  // Validasi
+  if (!state.npwrdFound) {
+    showToast('Cari dan verifikasi NPWRD terlebih dahulu', 'error'); return;
+  }
+  const tanggal = document.getElementById('inp-tanggal').value;
+  const tpi     = document.getElementById('inp-tpi').value;
+  const jenis   = document.getElementById('inp-jenis').value;
+  const nilai   = document.getElementById('inp-nilai').value;
+
+  if (!tanggal) { showToast('Isi tanggal terlebih dahulu', 'error'); return; }
+  if (!tpi)     { showToast('Pilih TPI terlebih dahulu', 'error'); return; }
+  if (!jenis)   { showToast('Pilih jenis retribusi', 'error'); return; }
+  if (!nilai || parseFloat(nilai) <= 0) { showToast('Isi nilai retribusi dengan benar', 'error'); return; }
+
+  // Format tanggal untuk display
+  const tglFmt = new Date(tanggal + 'T00:00:00').toLocaleDateString('id-ID',
+    { day:'2-digit', month:'long', year:'numeric' });
+
+  // Isi modal
+  document.getElementById('modal-data').innerHTML = `
+    <div class="modal-row"><span>NPWRD</span><span>${state.npwrd}</span></div>
+    <div class="modal-row"><span>Nama</span><span>${state.nama}</span></div>
+    <div class="divider"></div>
+    <div class="modal-row"><span>Tanggal</span><span>${tglFmt}</span></div>
+    <div class="modal-row"><span>TPI</span><span>${tpi}</span></div>
+    <div class="modal-row"><span>Jenis</span><span>${jenis}</span></div>
+    <div class="divider"></div>
+    <div class="modal-row total"><span>Nilai Retribusi</span>
+      <span>Rp ${parseInt(nilai).toLocaleString('id-ID')}</span></div>
+  `;
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function hideModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function closeModal(e) {
+  if (e.target.id === 'modal-overlay') hideModal();
+}
+
+async function doSimpan() {
+  hideModal();
+  const btn = document.getElementById('btn-submit');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  const tanggal  = document.getElementById('inp-tanggal').value;
+  const tglFmt   = tanggal.split('-').reverse().join('/'); // YYYY-MM-DD → DD/MM/YYYY
+  const tpi      = document.getElementById('inp-tpi').value;
+  const jenis    = document.getElementById('inp-jenis').value;
+  const nilai    = document.getElementById('inp-nilai').value;
+
+  try {
+    const res = await apiPost({
+      action         : 'simpan',
+      npwrd          : state.npwrd,
+      nama           : state.nama,
+      tanggal        : tglFmt,
+      tpi,
+      jenisRetribusi : jenis,
+      nilaiRetribusi : nilai,
+    });
+
+    if (res.ok) {
+      showToast('✅ Data berhasil disimpan!', 'success', 3000);
+      resetForm();
+    } else {
+      showToast('Gagal: ' + res.pesan, 'error', 4000);
+    }
+  } catch(err) {
+    showToast('Gagal terhubung ke server', 'error');
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+function resetForm() {
+  document.getElementById('inp-npwrd').value = '';
+  document.getElementById('inp-tpi').value   = '';
+  document.getElementById('inp-jenis').value = '';
+  document.getElementById('inp-nilai').value = '';
+  state.npwrdFound = false;
+  state.npwrd = state.nama = state.keterangan = '';
+  setNamaPreview('empty', '—', 'Belum dicari', '');
+  // Reset tanggal ke hari ini
+  document.getElementById('inp-tanggal').value = new Date().toISOString().slice(0,10);
+}
+
+// ============================================================
+// SCREEN: CARI NPWRD
+// ============================================================
+let cariFoundData = null;
+
+async function doCarNPWRD() {
+  const npwrd = document.getElementById('cari-inp').value.trim();
+  if (!npwrd) { showToast('Masukkan No NPWRD', 'error'); return; }
+
+  document.getElementById('cari-result-wrap').style.display = 'none';
+  document.getElementById('cari-empty').style.display = 'none';
+
+  try {
+    const res = await apiFetch({ action: 'cariNPWRD', npwrd });
+    if (res.ok) {
+      cariFoundData = { npwrd, ...res.data };
+      const { nama, keterangan } = res.data;
+      document.getElementById('cari-result').innerHTML = `
+        <div class="cari-result-header">✅ Data Ditemukan</div>
+        <div class="cari-kv"><span class="cari-k">NPWRD</span><span class="cari-v">${npwrd}</span></div>
+        <div class="cari-kv"><span class="cari-k">Nama</span><span class="cari-v">${nama}</span></div>
+        <div class="cari-kv"><span class="cari-k">Keterangan</span><span class="cari-v">${keterangan || '—'}</span></div>
+      `;
+      document.getElementById('cari-result-wrap').style.display = 'block';
+    } else {
+      cariFoundData = null;
+      document.getElementById('cari-empty-msg').textContent =
+        `NPWRD "${npwrd}" tidak ditemukan di database.`;
+      document.getElementById('cari-empty').style.display = 'block';
+    }
+  } catch(err) {
+    showToast('Gagal terhubung ke server', 'error');
+  }
+}
+
+function gunakanNPWRD() {
+  if (!cariFoundData) return;
+  // Pindah ke tab form dan isi NPWRD
+  document.getElementById('inp-npwrd').value = cariFoundData.npwrd;
+  state.npwrdFound = true;
+  state.npwrd      = cariFoundData.npwrd;
+  state.nama       = cariFoundData.nama;
+  state.keterangan = cariFoundData.keterangan;
+  const inisial = cariFoundData.nama.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  setNamaPreview('found', inisial, cariFoundData.nama, cariFoundData.keterangan || 'Wajib Retribusi');
+  goTab('form');
+  showToast('✅ NPWRD dimuat ke form input', 'success');
+}
+
+// ============================================================
+// SCREEN: RIWAYAT
+// ============================================================
+async function loadRiwayat() {
+  const list = document.getElementById('riwayat-list');
+  document.getElementById('riwayat-loading').style.display = 'flex';
+  list.innerHTML = '';
+
+  try {
+    const res = await apiFetch({ action: 'getRiwayat' });
+    document.getElementById('riwayat-loading').style.display = 'none';
+
+    if (!res.ok || res.data.length === 0) {
+      list.innerHTML = `
+        <div class="empty">
+          <div class="empty-icon">📋</div>
+          <p>Belum ada data yang diinput hari ini.</p>
+        </div>`;
+      return;
+    }
+
+    const today = new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
+    list.innerHTML = `<div class="section-label">Riwayat Input — ${today}</div>`;
+
+    res.data.forEach(d => {
+      list.innerHTML += `
+        <div class="riwayat-item">
+          <div class="riwayat-badge">
+            <div>${d.tpi.replace('TPI ','')}</div>
+            <div style="font-size:9px;opacity:.75;margin-top:2px">${d.timestamp}</div>
+          </div>
+          <div class="riwayat-info">
+            <div class="riwayat-nama">${d.nama}</div>
+            <div class="riwayat-sub">${d.npwrd} · ${d.jenisRetribusi}</div>
+          </div>
+          <div class="riwayat-nilai">Rp ${d.nilaiRetribusi.toLocaleString('id-ID')}</div>
+        </div>`;
+    });
+  } catch(err) {
+    document.getElementById('riwayat-loading').style.display = 'none';
+    list.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">⚠️</div>
+        <p>Gagal memuat data.<br>Periksa koneksi internet.</p>
+      </div>`;
+  }
+}
+
+// ============================================================
+// SCREEN: RINGKASAN
+// ============================================================
+async function loadRingkasan() {
+  const content = document.getElementById('ringkasan-content');
+  document.getElementById('ringkasan-loading').style.display = 'flex';
+  content.innerHTML = '';
+
+  try {
+    const res = await apiFetch({ action: 'getRingkasan' });
+    document.getElementById('ringkasan-loading').style.display = 'none';
+
+    if (!res.ok) {
+      content.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><p>Gagal memuat ringkasan.</p></div>`;
+      return;
+    }
+
+    const { total, jumlahEntri, perTPI, perJenis } = res.data;
+    const totalFmt = parseInt(total).toLocaleString('id-ID');
+    const today = new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
+
+    // Stat cards
+    content.innerHTML = `
+      <div class="section-label">Ringkasan — ${today}</div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-val">${jumlahEntri}</div>
+          <div class="stat-lbl">Total Transaksi</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-val rupiah">Rp ${totalFmt}</div>
+          <div class="stat-lbl">Total Retribusi</div>
+        </div>
+      </div>
+    `;
+
+    // Per TPI
+    if (Object.keys(perTPI).length > 0) {
+      const maxTPI = Math.max(...Object.values(perTPI));
+      let barsTPI = '<div class="bar-list">';
+      Object.entries(perTPI).sort((a,b) => b[1]-a[1]).forEach(([tpi, val]) => {
+        const pct = Math.round((val / maxTPI) * 100);
+        barsTPI += `
+          <div class="bar-item">
+            <div class="bar-label">
+              <span>${tpi}</span>
+              <span>Rp ${parseInt(val).toLocaleString('id-ID')}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      });
+      barsTPI += '</div>';
+      content.innerHTML += `
+        <div class="card">
+          <div class="card-header"><span class="icon">📍</span>Per TPI</div>
+          <div class="card-body">${barsTPI}</div>
+        </div>`;
+    }
+
+    // Per Jenis Retribusi
+    if (Object.keys(perJenis).length > 0) {
+      const maxJ = Math.max(...Object.values(perJenis));
+      let barsJ = '<div class="bar-list">';
+      Object.entries(perJenis).sort((a,b) => b[1]-a[1]).forEach(([jenis, val]) => {
+        const pct = Math.round((val / maxJ) * 100);
+        barsJ += `
+          <div class="bar-item">
+            <div class="bar-label">
+              <span>${jenis}</span>
+              <span>Rp ${parseInt(val).toLocaleString('id-ID')}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background: linear-gradient(90deg,#c8a84b,#e8c96a)"></div></div>
+          </div>`;
+      });
+      barsJ += '</div>';
+      content.innerHTML += `
+        <div class="card">
+          <div class="card-header"><span class="icon">📂</span>Per Jenis Retribusi</div>
+          <div class="card-body">${barsJ}</div>
+        </div>`;
+    }
+
+    if (jumlahEntri === 0) {
+      content.innerHTML += `
+        <div class="empty" style="padding:20px">
+          <p>Belum ada transaksi hari ini.</p>
+        </div>`;
+    }
+
+  } catch(err) {
+    document.getElementById('ringkasan-loading').style.display = 'none';
+    content.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">⚠️</div>
+        <p>Gagal memuat ringkasan.<br>Periksa koneksi internet.</p>
+      </div>`;
+  }
+}
+</script>
+</body>
+</html>
